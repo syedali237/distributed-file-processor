@@ -1,53 +1,54 @@
 version: '3.8'
 services:
-mongo:
-  image: mongo:6.0
-  restart: unless-stopped
-  volumes:
-    - mongo-data:/data/db
-  ports:
-    - '27017:27017'
+  mongo:
+    image: mongo:6.0
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - '27017:27017'
 
 
-rabbitmq:
-  image: rabbitmq:3.11-management
-  environment:
-    RABBITMQ_DEFAULT_USER: guest
-    RABBITMQ_DEFAULT_PASS: guest
-  ports:
-    - '5672:5672'
-    - '15672:15672'
+  rabbitmq:
+    image: rabbitmq:3.11-management
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - '5672:5672'
+      - '15672:15672'
 
 
-backend:
-  build: ./backend
-  env_file: ./backend/.env
-  volumes:
-    - ./backend/uploads:/data/uploads
-  ports:
-    - '8000:8000'
-  depends_on:
-    - mongo
-    - rabbitmq
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
+    volumes:
+      - ./backend/uploads:/data/uploads
+    ports:
+      - '8000:8000'
+    depends_on:
+      - mongo
+      - rabbitmq
 
 
-worker:
-  build: ./worker
-  env_file: ./backend/.env
-  volumes:
-    - ./backend/uploads:/data/uploads
-    - ./backend/processed:/data/processed
-  depends_on:
-    - mongo
-    - rabbitmq
+  workers:
+    build: ./workers
+    env_file: ./backend/.env
+    volumes:
+      - ./backend/uploads:/data/uploads
+      - ./backend/processed:/data/processed
+    depends_on:
+      - mongo
+      - rabbitmq
 
 
-frontend:
-  build: ./frontend
-  ports:
-    - '3000:3000'
-  depends_on:
-    - backend
+  frontend:
+    platform: linux/arm64
+    build: ./frontend
+    ports:
+      - '5173:5173'
+    depends_on:
+      - backend
 
 
 volumes:
